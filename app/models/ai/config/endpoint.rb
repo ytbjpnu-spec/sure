@@ -76,7 +76,7 @@ class Ai::Config::Endpoint < Data.define(:name, :protocol, :preset, :base_url, :
 
   # The RubyLLM provider chat registers for this endpoint alone (Ai::Transport::RubyLlmAdapter),
   # under which RubyLLM also looks up a chat's prices.
-  def chat_provider = :"sure_#{name.parameterize(separator: "_")}"
+  def chat_provider = :"sure_#{provider_name}"
 
   # The RubyLLM provider embeddings go through when the endpoint has static headers, which
   # RubyLLM's embed can't send per request (Ai::Transport::Compatible#embed_provider); nil without
@@ -84,7 +84,7 @@ class Ai::Config::Endpoint < Data.define(:name, :protocol, :preset, :base_url, :
   # never resolves the new class.
   def embed_provider
     static = Ai::Transport::Http.headers(self)
-    :"sure_embed_#{name.parameterize(separator: "_")}_#{Digest::SHA256.hexdigest(static.sort.to_json).first(12)}" if static.any?
+    :"sure_embed_#{provider_name}_#{Digest::SHA256.hexdigest(static.sort.to_json).first(12)}" if static.any?
   end
 
   def local? = location == :local
@@ -105,6 +105,9 @@ class Ai::Config::Endpoint < Data.define(:name, :protocol, :preset, :base_url, :
   def to_event = { name:, protocol:, preset:, location: }.compact
 
   private
+    # RubyLLM makes method names from it, and parameterize keeps hyphens.
+    def provider_name = name.parameterize(separator: "_").tr("-", "_")
+
     def one_of(allowed, value, what)
       symbol = value.to_sym if value.is_a?(String) || value.is_a?(Symbol)
       raise ArgumentError, "unknown #{what} #{value.inspect}" unless allowed.include?(symbol)
