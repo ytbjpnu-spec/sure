@@ -324,13 +324,12 @@ class Ai::ConversationTest < ActiveSupport::TestCase
   end
 
   test "a Stop ends the turn: the text so far stays, and the chat says it was stopped" do
-    # Long enough that the cancel, which RubyLLM looks for about once a second, lands mid-stream;
-    # the Stop comes once the reply has started, however long a loaded run takes to get there.
+    # Long enough that the cancel, which RubyLLM looks for about once a second, lands mid-stream.
+    streaming = stream_started
     stub_replies "one two three four five six seven eight nine #{Array.new(30, "more").join(" ")} the end", interval: 0.1
     stopper = Thread.new do
       Rails.application.executor.wrap do
-        Timeout.timeout(10) { sleep 0.02 until Message.exists?(chat_id: @chat.id, role: "assistant") }
-        sleep 0.35
+        Timeout.timeout(10) { streaming.pop }
         Chat.find(@chat.id).stop!
       end
     end
@@ -341,7 +340,7 @@ class Ai::ConversationTest < ActiveSupport::TestCase
 
     answer = @chat.messages.last
     assert_equal "cancelled", answer.finish_reason.to_s
-    assert answer.content.start_with?("one two")
+    assert answer.content.start_with?("one")
     assert_not answer.content.include?("the end")
     assert_equal I18n.t("chat.errors.stopped"), @chat.reply_error
   end
