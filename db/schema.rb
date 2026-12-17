@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1905,7 +1905,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
   end
 
   create_table "messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "ai_endpoint"
     t.string "ai_model"
+    t.string "ai_switched_from"
     t.string "cache_ttl"
     t.boolean "cache_until_here", default: false, null: false
     t.uuid "chat_id", null: false
@@ -2381,6 +2383,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
     t.string "error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ai_model"
+    t.string "ai_endpoint"
+    t.string "ai_switched_from"
     t.index ["entry_id"], name: "index_recurring_transaction_suggestions_on_entry_id"
     t.index ["family_id", "created_at"], name: "idx_on_family_id_created_at_6dd3058987"
     t.index ["family_id", "user_id", "entry_id", "income"], name: "idx_recurring_suggestions_pending_fill", unique: true, where: "(((status)::text = 'pending'::text) AND ((mode)::text = 'fill'::text))"
@@ -3445,6 +3450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.boolean "active", default: true, null: false
+    t.boolean "ai_allowed", default: true, null: false
     t.boolean "ai_enabled", default: false, null: false
     t.datetime "created_at", null: false
     t.uuid "default_account_id"

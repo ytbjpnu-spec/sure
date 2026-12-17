@@ -5,7 +5,6 @@ hu:
       prompts:
         show:
           page_title: MI promptok
-          disable_ai: MI asszisztens letiltása
           main_system_prompt:
             title: Fő rendszerprompt
             subtitle: Alapvető utasítások, amelyek meghatározzák, hogyan viselkedik az MI asszisztens minden csevegési beszélgetésben

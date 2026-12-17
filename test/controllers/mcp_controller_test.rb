@@ -499,6 +499,21 @@ class McpControllerTest < ActionDispatch::IntegrationTest
 
   # -- tools/list --
 
+  test "with no AI set up, the tools that need it are left out and the rest answer" do
+    use_no_ai
+
+    with_mcp_env do
+      post "/mcp", params: jsonrpc_request("tools/list").to_json, headers: mcp_headers(@token)
+      names = response.parsed_body.dig("result", "tools").pluck("name")
+      assert_includes names, "get_accounts"
+      assert_not_includes names, Assistant::Function::ImportBankStatement.name
+
+      post "/mcp", params: jsonrpc_request("tools/call", { name: "get_accounts", arguments: {} }).to_json, headers: mcp_headers(@token)
+      assert_response :ok
+      assert_not response.parsed_body.dig("result", "isError")
+    end
+  end
+
   test "tools/list returns all assistant function tools" do
     with_mcp_env do
       post "/mcp", params: jsonrpc_request("tools/list").to_json,
@@ -555,6 +570,17 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       assert_not result["isError"]
       assert JSON.parse(result["content"][0]["text"]).key?("accounts")
     end
+  end
+
+  test "tools that read with AI are left out for a member whose AI an admin turned off" do
+    use_ai_routes
+    member = users(:family_member)
+    tool = Assistant::Function::ImportBankStatement
+    offered = Assistant.function_classes(member).include?(tool)
+    member.update!(ai_allowed: false)
+
+    assert offered
+    assert_not_includes Assistant.function_classes(member), tool
   end
 
   test "tools/list accepts and echoes a valid MCP session id" do

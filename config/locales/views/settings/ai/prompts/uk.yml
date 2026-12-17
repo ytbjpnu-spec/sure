@@ -5,7 +5,6 @@ uk:
       prompts:
         show:
           page_title: Промпти ШІ
-          disable_ai: Вимкнути ШІ-помічника
           main_system_prompt:
             title: Основний системний промпт
             subtitle: Основні інструкції, що визначають поведінку ШІ-помічника у всіх чатах

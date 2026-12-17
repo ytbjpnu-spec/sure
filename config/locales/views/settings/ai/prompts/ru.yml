@@ -4,7 +4,6 @@ ru:
     ai:
       prompts:
         show:
-          disable_ai: Отключить AI Ассистента
           main_system_prompt:
             subtitle: Основные инструкции, определяющие поведение AI ассистента во всех
               чатах

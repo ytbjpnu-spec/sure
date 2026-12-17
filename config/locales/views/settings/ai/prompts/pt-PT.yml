@@ -5,7 +5,6 @@ pt-PT:
       prompts:
         show:
           page_title: Prompts de IA
-          disable_ai: Desativar Assistente de IA
           main_system_prompt:
             title: Prompt de Sistema Principal
             subtitle: Instruções centrais que definem como o assistente de IA se comporta em todas as conversas de chat
